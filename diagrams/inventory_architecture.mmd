@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph cli [CLI]
+        CLI[Terminal main.py]
+    end
+
+    subgraph flow [State Machine Flow]
+        Intent[Intent Detector]
+        Chitchat[Chitchat Branch]
+        SQLGen[SQL Generator]
+        SQLExec[SQL Executor]
+        SQLCorr[SQL Corrector]
+        Responder[Responder]
+    end
+
+    subgraph external [External]
+        LLM[Groq LLM]
+        SQLite[(SQLite)]
+    end
+
+    CLI --> Intent
+    Intent -->|Chitchat| Chitchat
+    Intent -->|Query| SQLGen
+    SQLGen --> SQLExec
+    SQLExec -->|Error| SQLCorr
+    SQLCorr -->|Retry| SQLExec
+    SQLExec -->|Success| Responder
+    Chitchat --> Responder
+    Responder --> CLI
+
+    SQLGen -->|"chat completion"| LLM
+    SQLCorr -->|"fix query"| LLM
+    Responder -->|"summarize"| LLM
+    SQLExec -->|"execute SELECT"| SQLite

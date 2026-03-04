@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph cli [CLI]
+        CLI[Terminal main.py]
+    end
+
+    subgraph flow [Graph Bot Flow]
+        Intent[Intent Classifier]
+        Cypher[Cypher Builder]
+        GraphExec[Graph Executor]
+        Synthesizer[Response Synthesizer]
+    end
+
+    subgraph external [External]
+        LLM[Groq LLM]
+        Neo4j[(Neo4j)]
+    end
+
+    CLI --> Intent
+    Intent --> Cypher
+    Cypher --> GraphExec
+    GraphExec --> Neo4j
+    GraphExec --> Synthesizer
+    Synthesizer --> CLI
+
+    Intent -->|"classify add/inquire/update/delete"| LLM
+    Cypher -->|"build parameterized Cypher"| LLM
+    Synthesizer -->|"summarize result"| LLM
+    GraphExec -->|"execute Cypher"| Neo4j
